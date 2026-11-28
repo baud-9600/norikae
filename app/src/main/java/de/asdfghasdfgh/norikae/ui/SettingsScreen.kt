@@ -1,11 +1,12 @@
 package de.asdfghasdfgh.norikae.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import de.asdfghasdfgh.norikae.BuildConfig
 import de.asdfghasdfgh.norikae.R
@@ -32,6 +33,7 @@ import de.asdfghasdfgh.norikae.api.GeoMatch
 import de.asdfghasdfgh.norikae.api.TRANSITOUS_BASE_URL
 
 private const val SOURCES_URL = "https://transitous.org/sources/"
+private const val LICENSE_URL = "https://github.com/baud-9600/norikae/blob/mk/LICENSE"
 
 /** The usual departure place, then what the app talks to and who to credit. */
 @Composable
@@ -65,37 +67,31 @@ fun SettingsScreen(viewModel: TransitViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Version, licence, the libraries the build pulls in and what the app keeps. */
+/** Version, licence, the libraries the build pulls in, what the app keeps and who to credit. */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     Screen(stringResource(R.string.about), onBack) {
-        LazyColumnMMD(modifier = Modifier.fillMaxSize(), isScrollbarVisible = true) {
-            item {
-                ListRow(stringResource(R.string.app_name), detail = BuildConfig.VERSION_NAME)
-                ListRow(stringResource(R.string.about_license), detail = "MIT")
-                ListRow(stringResource(R.string.settings_sources), detail = "transitous.org/sources", onClick = { openSources(context) })
-                TextMMD(
-                    text = stringResource(R.string.attribution),
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            SectionTitle(stringResource(R.string.app_name))
+            ListRow(stringResource(R.string.settings_version), detail = BuildConfig.VERSION_NAME)
+
+            SectionTitle(stringResource(R.string.about_license))
+            AboutLink("MIT") { open(context, LICENSE_URL) }
+
+            SectionTitle(stringResource(R.string.about_libraries))
+            LIBRARIES.forEach { (name, licence) ->
+                ListRow(title = name, detail = licence)
             }
-            item { SectionTitle(stringResource(R.string.about_libraries)) }
-            items(LIBRARIES.size) { index ->
-                val (name, licence) = LIBRARIES[index]
-                ListRow(title = name, detail = licence, bold = false)
-            }
-            item { SectionTitle(stringResource(R.string.about_privacy)) }
-            item {
-                TextMMD(
-                    text = stringResource(R.string.about_privacy_text),
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
-                Spacer(Modifier.height(16.dp))
-            }
+
+            SectionTitle(stringResource(R.string.about_privacy))
+            AboutParagraph(stringResource(R.string.about_privacy_text))
+
+            SectionTitle(stringResource(R.string.settings_sources))
+            AboutParagraph(stringResource(R.string.about_sources_text))
+
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -108,7 +104,7 @@ private val LIBRARIES = listOf(
     "MapLibre Native" to "BSD-2-Clause",
     "Jetpack Compose" to "Apache-2.0",
     "Material 3" to "Apache-2.0",
-    "AndroidX Activity, Lifecycle, Core" to "Apache-2.0",
+    "AndroidX Libraries" to "Apache-2.0",
     "Mudita Mindful Design (MMD)" to "Apache-2.0",
     "Retrofit" to "Apache-2.0",
     "OkHttp and Okio" to "Apache-2.0",
@@ -123,7 +119,31 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+    )
+}
+
+/** A paragraph at the same 16 dp inset as the rows; it wraps, so a long line stays readable. */
+@Composable
+private fun AboutParagraph(text: String) {
+    TextMMD(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+    )
+}
+
+/** A single-line link in place of a row; the underline is the only difference from plain text. */
+@Composable
+private fun AboutLink(text: String, onClick: () -> Unit) {
+    TextMMD(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     )
 }
 
@@ -176,8 +196,10 @@ private fun HomePlacePicker(viewModel: TransitViewModel, onDismiss: () -> Unit) 
     )
 }
 
-private fun openSources(context: android.content.Context) {
+private fun openSources(context: Context) = open(context, SOURCES_URL)
+
+private fun open(context: Context, url: String) {
     runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCES_URL)))
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 }
