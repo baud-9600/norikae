@@ -225,10 +225,10 @@ private fun PlannerContent(
     Screen(
         stringResource(R.string.app_name),
         actions = {
-            // Right to left: menu, favorites, settings.
-            BarIcon(BarIcons.Settings, onOpenSettings)
-            BarIcon(if (favorite) BarIcons.StarFilled else BarIcons.Star, onOpenFavorites)
+            // Left to right: menu, favorites, settings.
             BarIcon(BarIcons.More, onOpenMenu)
+            BarIcon(if (favorite) BarIcons.StarFilled else BarIcons.Star, onOpenFavorites)
+            BarIcon(BarIcons.Settings, onOpenSettings)
         },
     ) {
         Column(modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
