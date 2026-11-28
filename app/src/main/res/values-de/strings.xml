@@ -3,6 +3,17 @@
     <!-- Der Name unter dem Symbol und überall, wo von der App gesprochen wird. -->
     <string name="app_name">Fahrplan</string>
 
+    <!-- Leiste, Menü und Einstellungen -->
+    <string name="menu">Menü</string>
+    <string name="settings">Einstellungen</string>
+    <string name="about">Über</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_home">Startpunkt</string>
+    <string name="settings_home_unset">Nicht gesetzt</string>
+    <string name="settings_endpoint">Transitous-Endpunkt</string>
+    <string name="settings_sources">Datenquellen</string>
+    <string name="about_license">Lizenz</string>
+
     <!-- Planer -->
     <string name="from">Von</string>
     <string name="to">Nach</string>

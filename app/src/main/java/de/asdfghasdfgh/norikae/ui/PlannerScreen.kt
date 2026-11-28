@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.outlined.Subway
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Train
 import androidx.compose.material.icons.outlined.Tram
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -50,7 +47,6 @@ import de.asdfghasdfgh.norikae.api.toPlanTime
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.text.TextMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 
 private enum class PickTarget { From, To }
 
@@ -60,6 +56,9 @@ fun PlannerScreen(viewModel: TransitViewModel) {
     var pickingTime by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Itinerary?>(null) }
     var walking by remember { mutableStateOf<PlanLeg?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
 
     val walk = walking
     if (walk != null) {
@@ -139,12 +138,39 @@ fun PlannerScreen(viewModel: TransitViewModel) {
         return
     }
 
+    if (settings) {
+        SettingsScreen(viewModel, onBack = { settings = false })
+        return
+    }
+
+    if (about) {
+        AboutScreen(onBack = { about = false })
+        return
+    }
+
+    if (menu) {
+        MenuScreen(
+            onBack = { menu = false },
+            onSettings = {
+                menu = false
+                settings = true
+            },
+            onAbout = {
+                menu = false
+                about = true
+            },
+        )
+        return
+    }
+
     PlannerContent(
         viewModel = viewModel,
         onPickFrom = { picking = PickTarget.From },
         onPickTo = { picking = PickTarget.To },
         onPickTime = { pickingTime = true },
         onSelectTrip = { selected = it },
+        onOpenMenu = { menu = true },
+        onOpenSettings = { settings = true },
     )
 }
 
@@ -157,7 +183,6 @@ private fun placeSublabel(match: GeoMatch, stopLabel: String, addressLabel: Stri
     return listOfNotNull(type, match.city).joinToString(", ").ifBlank { null }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlannerContent(
     viewModel: TransitViewModel,
@@ -165,16 +190,25 @@ private fun PlannerContent(
     onPickTo: () -> Unit,
     onPickTime: () -> Unit,
     onSelectTrip: (Itinerary) -> Unit,
+    onOpenMenu: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        // The main screen's bar, as in the other apps; the screens pushed from it
-        // bring their own bar with a back arrow.
-        TopAppBarMMD(
-            title = { TextMMD(stringResource(R.string.app_name)) },
-            // MainActivity already pads the safe drawing insets.
-            windowInsets = WindowInsets(0, 0, 0, 0),
-        )
-
+    val destination = viewModel.toPlace
+    val favorite = destination != null && viewModel.isFavorite(destination)
+    // The main screen's bar, as in the other apps; the screens pushed from it
+    // bring their own bar with a back arrow. Without a destination there is
+    // nothing to favorite, but the star keeps its place.
+    Screen(
+        stringResource(R.string.app_name),
+        actions = {
+            // Right to left: menu, favorite, settings.
+            BarIcon(BarIcons.Settings, onOpenSettings)
+            BarIcon(if (favorite) BarIcons.StarFilled else BarIcons.Star) {
+                destination?.let(viewModel::toggleFavorite)
+            }
+            BarIcon(BarIcons.More, onOpenMenu)
+        },
+    ) {
         Column(modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Spacer(modifier = Modifier.height(16.dp))
 

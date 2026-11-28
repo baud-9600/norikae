@@ -28,6 +28,7 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
 
     var fromPlace by mutableStateOf<GeoMatch?>(null)
     var toPlace by mutableStateOf<GeoMatch?>(null)
+    var homePlace by mutableStateOf<GeoMatch?>(null); private set
     var departAt by mutableStateOf<OffsetDateTime?>(null); private set // null = leave now
     var arriveBy by mutableStateOf(false); private set
     var transitFilter by mutableStateOf(TransitFilter.All); private set
@@ -44,6 +45,10 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
     init {
         recentPlaces = loadPlaces("recent_places")
         favoritePlaces = loadPlaces("favorite_places")
+        homePlace = loadPlace("home_place")
+        // A stored start point fills the from field as the app opens, so the
+        // usual commute is one tap away; without one the field stays empty.
+        fromPlace = homePlace
         transitFilter = runCatching {
             TransitFilter.valueOf(prefs.getString("transit_filter", "") ?: "")
         }.getOrDefault(TransitFilter.All)
@@ -75,8 +80,19 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
         Gson().fromJson(prefs.getString(key, null), Array<GeoMatch>::class.java)?.toList()
     }.getOrNull().orEmpty()
 
+    private fun loadPlace(key: String): GeoMatch? = runCatching {
+        Gson().fromJson(prefs.getString(key, null), GeoMatch::class.java)
+    }.getOrNull()
+
     private fun savePlaces(key: String, places: List<GeoMatch>) {
         prefs.edit().putString(key, Gson().toJson(places)).apply()
+    }
+
+    /** Set where the user usually leaves from; it is also the current "from". */
+    fun setHome(match: GeoMatch) {
+        homePlace = match
+        fromPlace = match
+        prefs.edit().putString("home_place", Gson().toJson(match)).apply()
     }
 
     fun swapPlaces() {

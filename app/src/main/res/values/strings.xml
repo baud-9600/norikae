@@ -3,6 +3,17 @@
     <!-- The launcher label and the name everywhere the app is spoken of. -->
     <string name="app_name">Transit</string>
 
+    <!-- Bar, menu and settings -->
+    <string name="menu">Menu</string>
+    <string name="settings">Settings</string>
+    <string name="about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_home">Starting point</string>
+    <string name="settings_home_unset">Not set</string>
+    <string name="settings_endpoint">Transitous endpoint</string>
+    <string name="settings_sources">Data sources</string>
+    <string name="about_license">License</string>
+
     <!-- Planner -->
     <string name="from">From</string>
     <string name="to">To</string>

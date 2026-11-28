@@ -35,8 +35,11 @@ interface TransitousApi {
     ): PlanResponse
 }
 
+/** The one routing backend; the settings screen shows it, so it lives here. */
+const val TRANSITOUS_BASE_URL = "https://api.transitous.org/"
+
 fun createTransitousApi(): TransitousApi = Retrofit.Builder()
-    .baseUrl("https://api.transitous.org/")
+    .baseUrl(TRANSITOUS_BASE_URL)
     .client(
         OkHttpClient.Builder()
             .addInterceptor { chain ->
