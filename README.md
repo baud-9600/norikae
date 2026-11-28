@@ -9,11 +9,14 @@ walk leg on a black-and-white map. Routing and geocoding come from
 OpenFreeMap tiles. There is no API key or account, and the GPS fix stays on the
 device.
 
-## Screenshots
-
 | | |
-|---|---|
-| ![alt](docs/screenshots/planner.png) || ![alt](docs/screenshots/settings.png) |
+|:--:|:--:|
+| ![Planner](docs/screenshots/planner.png) | ![Connections](docs/screenshots/results.png) |
+| *The planner: from and to, the filter, and the two nearest stops* | *The connections: departure and arrival, the lines, the duration* |
+| ![Favorites](docs/screenshots/favourites.png) | ![About](docs/screenshots/about.png) |
+| *The starred stops* | *About: version, licence, data sources and libraries* |
+
+Taken on a real Mudita Kompakt.
 
 ## Where it comes from
 
