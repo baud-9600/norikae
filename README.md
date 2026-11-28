@@ -9,10 +9,6 @@ walk leg on a black-and-white map. Routing and geocoding come from
 OpenFreeMap tiles. There is no API key or account, and the GPS fix stays on the
 device.
 
-| | |
-|---|---|
-| ![The planner with All / Local / Long-distance](docs/planner.png) | ![A trip, leg by leg with platforms](docs/trip.png) |
-
 ## Where it comes from
 
 A fork of
