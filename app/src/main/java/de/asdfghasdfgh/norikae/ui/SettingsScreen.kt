@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,8 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import de.asdfghasdfgh.norikae.BuildConfig
 import de.asdfghasdfgh.norikae.R
@@ -62,26 +65,66 @@ fun SettingsScreen(viewModel: TransitViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Version, licence and the data sources, all read-only. */
+/** Version, licence, the libraries the build pulls in and what the app keeps. */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     Screen(stringResource(R.string.about), onBack) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            ListRow(stringResource(R.string.app_name), detail = BuildConfig.VERSION_NAME)
-            ListRow(stringResource(R.string.about_license), detail = "MIT")
-            ListRow(stringResource(R.string.settings_sources), detail = "transitous.org/sources", onClick = { openSources(context) })
-            Spacer(Modifier.height(12.dp))
-            TextMMD(
-                text = stringResource(R.string.attribution),
-                fontSize = 12.sp,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            Spacer(Modifier.height(12.dp))
+        LazyColumnMMD(modifier = Modifier.fillMaxSize(), isScrollbarVisible = true) {
+            item {
+                ListRow(stringResource(R.string.app_name), detail = BuildConfig.VERSION_NAME)
+                ListRow(stringResource(R.string.about_license), detail = "MIT")
+                ListRow(stringResource(R.string.settings_sources), detail = "transitous.org/sources", onClick = { openSources(context) })
+                TextMMD(
+                    text = stringResource(R.string.attribution),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+            item { SectionTitle(stringResource(R.string.about_libraries)) }
+            items(LIBRARIES.size) { index ->
+                val (name, licence) = LIBRARIES[index]
+                ListRow(title = name, detail = licence, bold = false)
+            }
+            item { SectionTitle(stringResource(R.string.about_privacy)) }
+            item {
+                TextMMD(
+                    text = stringResource(R.string.about_privacy_text),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+                Spacer(Modifier.height(16.dp))
+            }
         }
     }
+}
+
+/**
+ * What the build actually resolves (see `app:dependencies`), grouped by
+ * project so the list stays readable. Licences from the published POMs.
+ */
+private val LIBRARIES = listOf(
+    "MapLibre Native" to "BSD-2-Clause",
+    "Jetpack Compose" to "Apache-2.0",
+    "Material 3" to "Apache-2.0",
+    "AndroidX Activity, Lifecycle, Core" to "Apache-2.0",
+    "Mudita Mindful Design (MMD)" to "Apache-2.0",
+    "Retrofit" to "Apache-2.0",
+    "OkHttp and Okio" to "Apache-2.0",
+    "Gson" to "Apache-2.0",
+    "Kotlin and kotlinx.coroutines" to "Apache-2.0",
+    "Timber" to "Apache-2.0",
+)
+
+@Composable
+private fun SectionTitle(text: String) {
+    TextMMD(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
 
 /** The planner's search, used here to choose the place the app starts from. */

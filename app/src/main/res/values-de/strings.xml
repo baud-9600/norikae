@@ -13,6 +13,9 @@
     <string name="settings_endpoint">Transitous-Endpunkt</string>
     <string name="settings_sources">Datenquellen</string>
     <string name="about_license">Lizenz</string>
+    <string name="about_libraries">Bibliotheken</string>
+    <string name="about_privacy">Datenschutz</string>
+    <string name="about_privacy_text">Fahrplan- und Ortssuchen gehen an Transitous (transitous.org), die Kartenkacheln an OpenFreeMap. Der Standort wird auf dem Gerät gelesen, für die Karte und die Abfrage der nächsten Haltestellen verwendet und nicht gespeichert; er verlässt das Gerät nur als Koordinate dieser Abfrage. Es gibt keine Analyse und keine Absturzberichte. Lokal gespeichert werden Startpunkt, Favoriten, zuletzt gesuchte Orte und der Nah-/Fernverkehr-Filter.</string>
     <string name="favorites">Favoriten</string>
     <string name="no_favorites">Noch keine Favoriten. Im Suchfeld einen Ort mit dem Stern speichern.</string>
     <string name="connections">Verbindungen</string>

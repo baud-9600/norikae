@@ -13,6 +13,9 @@
     <string name="settings_endpoint">Transitous endpoint</string>
     <string name="settings_sources">Data sources</string>
     <string name="about_license">License</string>
+    <string name="about_libraries">Libraries</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_text">Routing and place searches go to Transitous (transitous.org); map tiles come from OpenFreeMap. The location is read on the device, used for the walk map and the nearby-stops query, and is not stored; it leaves the phone only as the coordinates of that query. There is no analytics and no crash reporting. Locally the app keeps the start point, the favourites, the last places and the local/long-distance filter.</string>
     <string name="favorites">Favorites</string>
     <string name="no_favorites">No favorites yet. Save a place with the star in the list.</string>
     <string name="connections">Connections</string>
