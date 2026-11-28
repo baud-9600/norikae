@@ -25,6 +25,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # gradle.properties pins a macOS JDK path; the runner uses the setup-java JDK.
+      - name: Drop the local JDK path
+        run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
