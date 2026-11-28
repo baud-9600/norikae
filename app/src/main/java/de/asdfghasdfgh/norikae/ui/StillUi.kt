@@ -19,7 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -146,6 +148,23 @@ object BarIcons {
             drawLine(Color.Black, Offset((knob + 2f) * k, y * k), Offset(21f * k, y * k), w, StrokeCap.Round)
             drawCircle(Color.Black, 2f * k, Offset(knob * k, y * k), style = Stroke(w))
         }
+    }
+
+    /** A vehicle front for the nearby stops: a place to board, not a favourite. */
+    val Bus: DrawScope.() -> Unit = {
+        val k = size.width / 24f
+        val w = 2.5.dp.toPx()
+        drawRoundRect(
+            color = Color.Black,
+            topLeft = Offset(3.5f * k, 3f * k),
+            size = Size(17f * k, 16f * k),
+            cornerRadius = CornerRadius(4f * k, 4f * k),
+            style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+        // Windscreen and headlights: enough to read as a vehicle on e-ink.
+        drawLine(Color.Black, Offset(7f * k, 8.5f * k), Offset(17f * k, 8.5f * k), w, StrokeCap.Round)
+        drawCircle(Color.Black, 1.4f * k, Offset(9f * k, 14.5f * k))
+        drawCircle(Color.Black, 1.4f * k, Offset(15f * k, 14.5f * k))
     }
 
     /** The favorite mark: a star drawn as a line, outlined or filled. */

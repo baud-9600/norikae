@@ -1,8 +1,13 @@
 package de.asdfghasdfgh.norikae.ui
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material.icons.outlined.DirectionsBus
@@ -24,6 +30,7 @@ import androidx.compose.material.icons.outlined.Tram
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -217,6 +224,7 @@ private fun PlannerContent(
     onOpenMenu: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    RequestNearbyStops(viewModel)
     val destination = viewModel.toPlace
     val favorite = destination != null && viewModel.isFavorite(destination)
     // The main screen's bar, as in the other apps; the screens pushed from it
@@ -231,81 +239,129 @@ private fun PlannerContent(
             BarIcon(BarIcons.Settings, onOpenSettings)
         },
     ) {
-        Column(modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Spacer(modifier = Modifier.height(16.dp))
+        Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButtonMMD(onClick = onPickFrom, modifier = Modifier.fillMaxWidth()) {
-                        TextMMD(viewModel.fromPlace?.name ?: stringResource(R.string.from), fontSize = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButtonMMD(onClick = onPickFrom, modifier = Modifier.fillMaxWidth()) {
+                            TextMMD(viewModel.fromPlace?.name ?: stringResource(R.string.from), fontSize = 16.sp)
+                        }
+                        OutlinedButtonMMD(onClick = onPickTo, modifier = Modifier.fillMaxWidth()) {
+                            TextMMD(viewModel.toPlace?.name ?: stringResource(R.string.to), fontSize = 16.sp)
+                        }
                     }
-                    OutlinedButtonMMD(onClick = onPickTo, modifier = Modifier.fillMaxWidth()) {
-                        TextMMD(viewModel.toPlace?.name ?: stringResource(R.string.to), fontSize = 16.sp)
+                    IconButton(onClick = viewModel::swapPlaces) {
+                        Icon(
+                            imageVector = Icons.Outlined.SwapVert,
+                            contentDescription = stringResource(R.string.cd_swap),
+                        )
                     }
                 }
-                IconButton(onClick = viewModel::swapPlaces) {
-                    Icon(
-                        imageVector = Icons.Outlined.SwapVert,
-                        contentDescription = stringResource(R.string.cd_swap),
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButtonMMD(onClick = viewModel::toggleArriveBy) {
+                        TextMMD(
+                            stringResource(if (viewModel.arriveBy) R.string.arrive else R.string.leave),
+                            fontSize = 16.sp,
+                        )
+                    }
+                    OutlinedButtonMMD(onClick = onPickTime, modifier = Modifier.weight(1f)) {
+                        TextMMD(viewModel.departAt.planLabel(), fontSize = 16.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilterButton(
+                        label = stringResource(R.string.filter_all),
+                        selected = viewModel.transitFilter == TransitFilter.All,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTransitFilter(TransitFilter.All) },
+                    )
+                    FilterButton(
+                        label = stringResource(R.string.filter_local),
+                        selected = viewModel.transitFilter == TransitFilter.Local,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTransitFilter(TransitFilter.Local) },
+                    )
+                    FilterButton(
+                        label = stringResource(R.string.filter_long_distance),
+                        selected = viewModel.transitFilter == TransitFilter.LongDistance,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTransitFilter(TransitFilter.LongDistance) },
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButtonMMD(onClick = viewModel::toggleArriveBy) {
+                PrimaryButtonMMD(
+                    onClick = onPlan,
+                    enabled = viewModel.fromPlace != null && viewModel.toPlace != null && !viewModel.isPlanning,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     TextMMD(
-                        stringResource(if (viewModel.arriveBy) R.string.arrive else R.string.leave),
-                        fontSize = 16.sp,
+                        stringResource(if (viewModel.isPlanning) R.string.planning else R.string.plan_trip),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
-                OutlinedButtonMMD(onClick = onPickTime, modifier = Modifier.weight(1f)) {
-                    TextMMD(viewModel.departAt.planLabel(), fontSize = 16.sp)
-                }
+
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterButton(
-                    label = stringResource(R.string.filter_all),
-                    selected = viewModel.transitFilter == TransitFilter.All,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTransitFilter(TransitFilter.All) },
-                )
-                FilterButton(
-                    label = stringResource(R.string.filter_local),
-                    selected = viewModel.transitFilter == TransitFilter.Local,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTransitFilter(TransitFilter.Local) },
-                )
-                FilterButton(
-                    label = stringResource(R.string.filter_long_distance),
-                    selected = viewModel.transitFilter == TransitFilter.LongDistance,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTransitFilter(TransitFilter.LongDistance) },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            PrimaryButtonMMD(
-                onClick = onPlan,
-                enabled = viewModel.fromPlace != null && viewModel.toPlace != null && !viewModel.isPlanning,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                TextMMD(
-                    stringResource(if (viewModel.isPlanning) R.string.planning else R.string.plan_trip),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-
+            NearbyStops(viewModel)
             Spacer(modifier = Modifier.weight(1f))
 
             AttributionFooter()
         }
+    }
+}
+
+/** One last-known fix for the nearby list; the fix is not kept. */
+@Composable
+private fun RequestNearbyStops(viewModel: TransitViewModel) {
+    val context = LocalContext.current
+    val granted = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+    LaunchedEffect(granted) {
+        if (!granted) return@LaunchedEffect
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        // Updates would keep the radio busy for a list the user reads once.
+        val fix = runCatching {
+            manager.allProviders
+                .mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
+                .maxByOrNull { it.time }
+        }.getOrNull() ?: return@LaunchedEffect
+        viewModel.loadNearby(fix.latitude, fix.longitude)
+    }
+}
+
+/** The two nearest stops, silent without a fix and while a plan runs. */
+@Composable
+private fun NearbyStops(viewModel: TransitViewModel) {
+    val stops = viewModel.nearbyStops
+    if (viewModel.isPlanning || stops.isEmpty()) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+    ) {
+        Canvas(Modifier.size(22.dp), onDraw = BarIcons.Bus)
+        Spacer(Modifier.width(8.dp))
+        TextMMD(
+            text = stringResource(R.string.nearby),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    stops.forEach { stop ->
+        ListRow(
+            title = stop.match.name.orEmpty(),
+            detail = distanceLabel(stop.metres),
+            onClick = { viewModel.useAsDeparture(stop.match) },
+        )
     }
 }
 

@@ -16,6 +16,7 @@
     <string name="favorites">Favoriten</string>
     <string name="no_favorites">Noch keine Favoriten. Im Suchfeld einen Ort mit dem Stern speichern.</string>
     <string name="connections">Verbindungen</string>
+    <string name="nearby">In der Nähe</string>
 
     <!-- Planer -->
     <string name="from">Von</string>

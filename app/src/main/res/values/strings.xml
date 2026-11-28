@@ -16,6 +16,7 @@
     <string name="favorites">Favorites</string>
     <string name="no_favorites">No favorites yet. Save a place with the star in the list.</string>
     <string name="connections">Connections</string>
+    <string name="nearby">Nearby</string>
 
     <!-- Planner -->
     <string name="from">From</string>

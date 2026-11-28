@@ -17,9 +17,18 @@ import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** What the plan may use: everything, local transport only, or long-distance only. */
 enum class TransitFilter { All, Local, LongDistance }
+
+/** A stop around the last fix, with the straight-line distance in metres. */
+data class NearbyStop(val match: GeoMatch, val metres: Int)
 
 class TransitViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -38,6 +47,7 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
     var hasPlanned by mutableStateOf(false); private set
 
     var placeResults by mutableStateOf<List<GeoMatch>>(emptyList()); private set
+    var nearbyStops by mutableStateOf<List<NearbyStop>>(emptyList()); private set
     var recentPlaces by mutableStateOf<List<GeoMatch>>(emptyList()); private set
     var favoritePlaces by mutableStateOf<List<GeoMatch>>(emptyList()); private set
     private var placeSearchJob: Job? = null
@@ -99,6 +109,28 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
     fun setDestination(match: GeoMatch) {
         addRecentPlace(match)
         toPlace = match
+    }
+
+    /** Take a nearby stop as the departure; the rest of the plan is untouched. */
+    fun useAsDeparture(match: GeoMatch) {
+        fromPlace = match
+    }
+
+    /**
+     * The two stops nearest one fix. The fix is only used for this query and
+     * is deliberately not stored; without a usable one the list stays empty.
+     */
+    fun loadNearby(lat: Double, lon: Double) {
+        viewModelScope.launch {
+            runCatching { transitous.reverseGeocode("$lat,$lon") }
+                .onSuccess { matches ->
+                    nearbyStops = matches
+                        .filter { it.type == "STOP" && it.name != null }
+                        .map { NearbyStop(it, metresBetween(lat, lon, it)) }
+                        .sortedBy { it.metres }
+                        .take(2)
+                }
+        }
     }
 
     fun swapPlaces() {
@@ -197,3 +229,14 @@ private const val LOCAL_TRANSIT_MODES =
     "TRAM,SUBWAY,FERRY,BUS,REGIONAL_RAIL,SUBURBAN,FUNICULAR,AERIAL_LIFT,ODM,RIDE_SHARING,FLEX,OTHER"
 private const val LONG_DISTANCE_TRANSIT_MODES =
     "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,COACH,AIRPLANE"
+
+/** Straight-line metres between the fix and a stop, as the row shows it. */
+private fun metresBetween(lat: Double, lon: Double, match: GeoMatch): Int {
+    val toLat = match.lat ?: return Int.MAX_VALUE
+    val toLon = match.lon ?: return Int.MAX_VALUE
+    val dLat = Math.toRadians(toLat - lat)
+    val dLon = Math.toRadians(toLon - lon)
+    val a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(Math.toRadians(lat)) * cos(Math.toRadians(toLat)) * sin(dLon / 2) * sin(dLon / 2)
+    return (2 * 6_371_000.0 * asin(min(1.0, sqrt(a)))).roundToInt()
+}

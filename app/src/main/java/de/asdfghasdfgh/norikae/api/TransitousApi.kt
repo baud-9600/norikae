@@ -23,6 +23,13 @@ interface TransitousApi {
     @GET("api/v1/geocode")
     suspend fun geocode(@Query("text") text: String): List<GeoMatch>
 
+    /** Stops around a point, nearest first; used for the "In der Nähe" block. */
+    @GET("api/v1/reverse-geocode")
+    suspend fun reverseGeocode(
+        @Query("place") place: String,
+        @Query("type") type: String = "STOP",
+    ): List<GeoMatch>
+
     @GET("api/v3/plan")
     suspend fun plan(
         @Query("fromPlace") fromPlace: String,
