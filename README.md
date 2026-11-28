@@ -13,9 +13,9 @@ application id is `de.asdfghasdfgh.norikae`.
 
 | | |
 |:--:|:--:|
-| ![Planner](docs/screenshots/planner.png) | ![Connections](docs/screenshots/results.png) |
+| <img src="docs/screenshots/planner.png" width="240" alt="Planner, with sample places"> | <img src="docs/screenshots/results.png" width="240" alt="Connections, with sample data"> |
 | *The planner, with sample places: from and to, the filter, and the two nearest stops* | *The sample connections: departure and arrival, the lines, the duration* |
-| ![Favorites](docs/screenshots/favourites.png) | ![About](docs/screenshots/about.png) |
+| <img src="docs/screenshots/favourites.png" width="240" alt="Favorites, with sample places"> | <img src="docs/screenshots/about.png" width="240" alt="About, with the version and licences"> |
 | *The sample starred stops* | *About: version, licence, data sources and libraries* |
 
 Taken on a real Mudita Kompakt, with sample data.
