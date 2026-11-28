@@ -53,15 +53,26 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
     private var placeSearchJob: Job? = null
 
     init {
-        recentPlaces = loadPlaces("recent_places")
-        favoritePlaces = loadPlaces("favorite_places")
-        homePlace = loadPlace("home_place")
-        // A stored start point fills the from field as the app opens, so the
-        // usual commute is one tap away; without one the field stays empty.
-        fromPlace = homePlace
-        transitFilter = runCatching {
-            TransitFilter.valueOf(prefs.getString("transit_filter", "") ?: "")
-        }.getOrDefault(TransitFilter.All)
+        if (BuildConfig.DEMO) {
+            // The screenshot build starts on invented places and skips the stored
+            // ones, so every device opens on the same screen.
+            fromPlace = DemoData.from
+            toPlace = DemoData.to
+            homePlace = DemoData.from
+            favoritePlaces = DemoData.favorites
+            nearbyStops = DemoData.nearby
+            transitFilter = TransitFilter.All
+        } else {
+            recentPlaces = loadPlaces("recent_places")
+            favoritePlaces = loadPlaces("favorite_places")
+            homePlace = loadPlace("home_place")
+            // A stored start point fills the from field as the app opens, so the
+            // usual commute is one tap away; without one the field stays empty.
+            fromPlace = homePlace
+            transitFilter = runCatching {
+                TransitFilter.valueOf(prefs.getString("transit_filter", "") ?: "")
+            }.getOrDefault(TransitFilter.All)
+        }
     }
 
     /** Remember a picked place; most recent first, deduplicated, persisted. */
@@ -121,6 +132,8 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
      * is deliberately not stored; without a usable one the list stays empty.
      */
     fun loadNearby(lat: Double, lon: Double) {
+        // Demo stops are fixed; no fix is read and no query is sent.
+        if (BuildConfig.DEMO) return
         viewModelScope.launch {
             runCatching { transitous.reverseGeocode("$lat,$lon") }
                 .onSuccess { matches ->
@@ -171,6 +184,10 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
             placeResults = emptyList()
             return
         }
+        if (BuildConfig.DEMO) {
+            placeResults = DemoData.places.filter { it.name.orEmpty().contains(query, ignoreCase = true) }
+            return
+        }
         placeSearchJob = viewModelScope.launch {
             delay(300)
             // Failures just leave the previous type-ahead results in place
@@ -184,6 +201,14 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun planTrip() {
+        if (BuildConfig.DEMO) {
+            // The same results screen as a real plan, filled from DemoData.
+            planError = null
+            hasPlanned = true
+            isPlanning = false
+            trips = DemoData.trips
+            return
+        }
         val from = fromPlace?.place ?: return
         val to = toPlace?.place ?: return
         viewModelScope.launch {

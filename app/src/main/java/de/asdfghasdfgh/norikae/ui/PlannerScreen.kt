@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.asdfghasdfgh.norikae.BuildConfig
 import de.asdfghasdfgh.norikae.R
 import de.asdfghasdfgh.norikae.TransitFilter
 import de.asdfghasdfgh.norikae.TransitViewModel
@@ -323,6 +324,8 @@ private fun PlannerContent(
 /** One last-known fix for the nearby list; the fix is not kept. */
 @Composable
 private fun RequestNearbyStops(viewModel: TransitViewModel) {
+    // The demo build ships its own stops; never ask for or read the location.
+    if (BuildConfig.DEMO) return
     val context = LocalContext.current
     val granted = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED

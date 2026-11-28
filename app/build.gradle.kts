@@ -6,12 +6,18 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// -Pdemo builds a screenshot build: invented places and trips, no network or
+// location, and its own package so it installs beside the real app.
+val demo = providers.gradleProperty("demo").isPresent
+
 android {
     namespace = "de.asdfghasdfgh.norikae"
     compileSdk = 36
 
     defaultConfig {
         applicationId = "de.asdfghasdfgh.norikae"
+        if (demo) applicationIdSuffix = ".demo"
+        buildConfigField("boolean", "DEMO", demo.toString())
         minSdk = 28
         targetSdk = 35
         // versionCode packs the release tag: major * 10_000_000 + minor * 10_000 + patch.
