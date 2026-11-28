@@ -1,12 +1,8 @@
 # 乗り換え norikae — Transit
 
-Door-to-door public transit planner for the Mudita Kompakt (e-ink), built with the Mudita Mindful Design (MMD) framework. Search stops or addresses, plan by departure or arrival time, and open a trip for a calm leg-by-leg overview with platform info. Tapping a walk leg opens a black-and-white map with the route, your GPS position, and step-by-step directions. No API key or account required. The app is available in English and German.
+[![build](https://github.com/baud-9600/norikae/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/norikae/actions/workflows/build.yml)
 
-The search can be narrowed to **local transport** (regional and suburban trains, subway, tram, bus, ferry) or to **long-distance** (high-speed, intercity and night trains, long-distance coaches, flights). This uses MOTIS's `transitModes` filter, so it changes what Transitous plans, not just what is shown afterwards; the choice is remembered on the phone.
-
-*Norikae* is 乗り換え — the change from one line to the next, which is what a journey through a transit network is made of.
-
-A fork of [MonoTransit](https://github.com/berendsliedrecht/MonoTransit) by Berend Sliedrecht, renamed, given its own icon, and translated into German. The routing, the screens and the map are his work; this repository keeps the same MIT licence and credits below.
+Door-to-door public transit planner for the Mudita Kompakt (e-ink), built with the Mudita Mindful Design (MMD) framework. Search stops or addresses, plan by departure or arrival time, and open a trip for a calm leg-by-leg overview with platform info. Tapping a walk leg opens a black-and-white map with the route, your GPS position, and step-by-step directions. No API key or account required.
 
 Routing and geocoding are provided by [Transitous](https://transitous.org), a free, community-run service powered by [MOTIS](https://github.com/motis-project/motis). The walk map is rendered with [MapLibre](https://maplibre.org) from [OpenFreeMap](https://openfreemap.org) tiles (OpenStreetMap data); tile requests go to tiles.openfreemap.org. Your GPS position never leaves the device.
 
