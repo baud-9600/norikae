@@ -95,6 +95,12 @@ class TransitViewModel(application: Application) : AndroidViewModel(application)
         prefs.edit().putString("home_place", Gson().toJson(match)).apply()
     }
 
+    /** Make a saved place the destination, as picking it in the list would. */
+    fun setDestination(match: GeoMatch) {
+        addRecentPlace(match)
+        toPlace = match
+    }
+
     fun swapPlaces() {
         val from = fromPlace
         fromPlace = toPlace

@@ -2,12 +2,14 @@ package de.asdfghasdfgh.norikae.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -46,6 +48,7 @@ import de.asdfghasdfgh.norikae.api.asClock
 import de.asdfghasdfgh.norikae.api.toPlanTime
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.divider.HorizontalDividerMMD
+import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 
 private enum class PickTarget { From, To }
@@ -59,6 +62,8 @@ fun PlannerScreen(viewModel: TransitViewModel) {
     var menu by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
+    var connections by remember { mutableStateOf(false) }
+    var favoritesOpen by remember { mutableStateOf(false) }
 
     val walk = walking
     if (walk != null) {
@@ -69,6 +74,20 @@ fun PlannerScreen(viewModel: TransitViewModel) {
     val detail = selected
     if (detail != null) {
         TripDetailScreen(itinerary = detail, onBack = { selected = null }, onWalk = { walking = it })
+        return
+    }
+
+    if (connections) {
+        ConnectionsScreen(
+            viewModel = viewModel,
+            onBack = { connections = false },
+            onSelectTrip = { selected = it },
+        )
+        return
+    }
+
+    if (favoritesOpen) {
+        FavoritesScreen(viewModel, onBack = { favoritesOpen = false })
         return
     }
 
@@ -168,7 +187,11 @@ fun PlannerScreen(viewModel: TransitViewModel) {
         onPickFrom = { picking = PickTarget.From },
         onPickTo = { picking = PickTarget.To },
         onPickTime = { pickingTime = true },
-        onSelectTrip = { selected = it },
+        onPlan = {
+            viewModel.planTrip()
+            connections = true
+        },
+        onOpenFavorites = { favoritesOpen = true },
         onOpenMenu = { menu = true },
         onOpenSettings = { settings = true },
     )
@@ -189,23 +212,22 @@ private fun PlannerContent(
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
     onPickTime: () -> Unit,
-    onSelectTrip: (Itinerary) -> Unit,
+    onPlan: () -> Unit,
+    onOpenFavorites: () -> Unit,
     onOpenMenu: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val destination = viewModel.toPlace
     val favorite = destination != null && viewModel.isFavorite(destination)
     // The main screen's bar, as in the other apps; the screens pushed from it
-    // bring their own bar with a back arrow. Without a destination there is
-    // nothing to favorite, but the star keeps its place.
+    // bring their own bar with a back arrow. The star fills with the current
+    // destination and opens the saved places.
     Screen(
         stringResource(R.string.app_name),
         actions = {
-            // Right to left: menu, favorite, settings.
+            // Right to left: menu, favorites, settings.
             BarIcon(BarIcons.Settings, onOpenSettings)
-            BarIcon(if (favorite) BarIcons.StarFilled else BarIcons.Star) {
-                destination?.let(viewModel::toggleFavorite)
-            }
+            BarIcon(if (favorite) BarIcons.StarFilled else BarIcons.Star, onOpenFavorites)
             BarIcon(BarIcons.More, onOpenMenu)
         },
     ) {
@@ -269,7 +291,7 @@ private fun PlannerContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             PrimaryButtonMMD(
-                onClick = viewModel::planTrip,
+                onClick = onPlan,
                 enabled = viewModel.fromPlace != null && viewModel.toPlace != null && !viewModel.isPlanning,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -280,27 +302,49 @@ private fun PlannerContent(
                 )
             }
 
-            viewModel.planError?.let {
-                Spacer(modifier = Modifier.height(8.dp))
-                TextMMD(stringResource(R.string.plan_error, it))
-            }
-
-            if (viewModel.hasPlanned && !viewModel.isPlanning && viewModel.planError == null && viewModel.trips.isEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                TextMMD(stringResource(R.string.no_results), fontSize = 14.sp)
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            MonoLazyColumn(contentPadding = PaddingValues(vertical = 8.dp), modifier = Modifier.weight(1f)) {
-                items(viewModel.trips.size) { index ->
-                    val itinerary = viewModel.trips[index]
-                    ItineraryRow(itinerary, onClick = { onSelectTrip(itinerary) })
-                    if (index < viewModel.trips.lastIndex) HorizontalDividerMMD()
-                }
-            }
+            Spacer(modifier = Modifier.weight(1f))
 
             AttributionFooter()
+        }
+    }
+}
+
+/** The plan's results, one screen of their own so the form stays in place. */
+@Composable
+private fun ConnectionsScreen(
+    viewModel: TransitViewModel,
+    onBack: () -> Unit,
+    onSelectTrip: (Itinerary) -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    Screen(stringResource(R.string.connections), onBack) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            when {
+                viewModel.isPlanning -> TextMMD(
+                    stringResource(R.string.planning),
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+                viewModel.planError != null -> TextMMD(
+                    stringResource(R.string.plan_error, viewModel.planError.orEmpty()),
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+                viewModel.trips.isEmpty() -> TextMMD(
+                    stringResource(R.string.no_results),
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+                else -> LazyColumnMMD(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    isScrollbarVisible = true,
+                ) {
+                    items(viewModel.trips.size) { index ->
+                        val itinerary = viewModel.trips[index]
+                        ItineraryRow(itinerary, onClick = { onSelectTrip(itinerary) })
+                        if (index < viewModel.trips.lastIndex) HorizontalDividerMMD()
+                    }
+                }
+            }
         }
     }
 }

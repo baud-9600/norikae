@@ -13,6 +13,9 @@
     <string name="settings_endpoint">Transitous-Endpunkt</string>
     <string name="settings_sources">Datenquellen</string>
     <string name="about_license">Lizenz</string>
+    <string name="favorites">Favoriten</string>
+    <string name="no_favorites">Noch keine Favoriten. Im Suchfeld einen Ort mit dem Stern speichern.</string>
+    <string name="connections">Verbindungen</string>
 
     <!-- Planer -->
     <string name="from">Von</string>

@@ -13,6 +13,9 @@
     <string name="settings_endpoint">Transitous endpoint</string>
     <string name="settings_sources">Data sources</string>
     <string name="about_license">License</string>
+    <string name="favorites">Favorites</string>
+    <string name="no_favorites">No favorites yet. Save a place with the star in the list.</string>
+    <string name="connections">Connections</string>
 
     <!-- Planner -->
     <string name="from">From</string>

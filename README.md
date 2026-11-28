@@ -9,6 +9,12 @@ walk leg on a black-and-white map. Routing and geocoding come from
 OpenFreeMap tiles. There is no API key or account, and the GPS fix stays on the
 device.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![alt](docs/screenshots/planner.png) || ![alt](docs/screenshots/settings.png) |
+
 ## Where it comes from
 
 A fork of
