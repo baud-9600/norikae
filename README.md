@@ -95,7 +95,8 @@ cd norikae
 `assembleRelease` needs `signing/signing.keystore` and
 `signing/signing.properties`; without them it writes an unsigned APK. The
 release workflow creates both from repository secrets and checks the signing
-certificate's SHA-256 before uploading.
+certificate's SHA-256 before uploading. A push to `mk` that changes
+`versionName` creates the matching `v<version>` tag and starts that workflow.
 
 The screenshot build is made with `-Pdemo`:
 
