@@ -1,6 +1,6 @@
 # Transit planner for the Mudita Kompakt
 
-[![build](https://github.com/baud-9600/norikae/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/norikae/actions/workflows/build.yml)
+[![build](https://github.com/baud-9600/norikae/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/norikae/actions/workflows/build.yml) [![Open Weights Endorsed](https://kongeskog.github.io/boycott-claude/badges/open-weights-endorsed.svg)](https://kongeskog.github.io/boycott-claude/) [![Built Without Claude](https://kongeskog.github.io/boycott-claude/badges/no-claude.svg)](https://kongeskog.github.io/boycott-claude/)
 
 Door-to-door public transit for the Kompakt's e-ink screen: search a stop or
 address, plan by departure or arrival time, read a trip leg by leg, and open a
