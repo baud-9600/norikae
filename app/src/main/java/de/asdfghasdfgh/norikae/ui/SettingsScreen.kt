@@ -33,7 +33,7 @@ import de.asdfghasdfgh.norikae.api.GeoMatch
 import de.asdfghasdfgh.norikae.api.TRANSITOUS_BASE_URL
 
 private const val SOURCES_URL = "https://transitous.org/sources/"
-private const val LICENSE_URL = "https://github.com/baud-9600/norikae/blob/mk/LICENSE"
+private const val LICENSE_URL = "https://github.com/baud-9600/transit/blob/mk/LICENSE"
 
 /** The usual departure place, then what the app talks to and who to credit. */
 @Composable

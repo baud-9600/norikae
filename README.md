@@ -1,6 +1,6 @@
 # Transit planner for the Mudita Kompakt
 
-[![build](https://github.com/baud-9600/norikae/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/norikae/actions/workflows/build.yml) [![Open Weights Endorsed](https://kongeskog.github.io/boycott-claude/badges/open-weights-endorsed.svg)](https://kongeskog.github.io/boycott-claude/) [![Built Without Claude](https://kongeskog.github.io/boycott-claude/badges/no-claude.svg)](https://kongeskog.github.io/boycott-claude/)
+[![build](https://github.com/baud-9600/transit/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/transit/actions/workflows/build.yml) [![Open Weights Endorsed](https://kongeskog.github.io/boycott-claude/badges/open-weights-endorsed.svg)](https://kongeskog.github.io/boycott-claude/) [![Built Without Claude](https://kongeskog.github.io/boycott-claude/badges/no-claude.svg)](https://kongeskog.github.io/boycott-claude/)
 
 Door-to-door public transit for the Kompakt's e-ink screen: search a stop or
 address, plan by departure or arrival time, read a trip leg by leg, and open a
@@ -83,8 +83,8 @@ Transitous; the walk map needs OpenFreeMap tiles.
 ## Building
 
 ```sh
-git clone https://github.com/baud-9600/norikae
-cd norikae
+git clone https://github.com/baud-9600/transit
+cd transit
 ./gradlew assembleDebug
 # -> app/build/outputs/apk/debug/app-debug.apk
 
@@ -111,7 +111,7 @@ It is for screenshots only and is not published.
 ## Getting it
 
 Download
-<https://github.com/baud-9600/norikae/releases/latest/download/transit.apk>
+<https://github.com/baud-9600/transit/releases/latest/download/transit.apk>
 and sideload it. The link always points at the newest release. The version in
 this tree is 0.4.2, tagged `v0.4.2`; the newest release is v0.4.2,
 `transit.apk.sha256` sits beside the APK, and a versioned APK named
@@ -133,7 +133,7 @@ The Transitous endpoint is shown in settings and is not editable:
 
 Routing and geocoding: [Transitous](https://transitous.org), over the feeds
 listed at <https://transitous.org/sources/>. Every request carries the
-`User-Agent` `Transit/<version> (https://github.com/baud-9600/norikae;
+`User-Agent` `Transit/<version> (https://github.com/baud-9600/transit;
 mk@asdfghasdfgh.de)`, and only the public endpoint is used.
 
 Map and address data: ©
