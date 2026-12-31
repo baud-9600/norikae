@@ -15,7 +15,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.asdfghasdfgh.norikae"
+        applicationId = "de.asdfghasdfgh.transit"
         if (demo) applicationIdSuffix = ".demo"
         buildConfigField("boolean", "DEMO", demo.toString())
         minSdk = 28

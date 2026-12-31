@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- norikae: launcher icon in the Mudita Kompakt stock style (81 grid, ring r=19.25 x 2.5,
      glyph stroke 2.5, black on transparent). Two transit lines with a change between them:
-     乗り換え, the change from one line to the next. Drawn by hand from the stock grid. -->
+     Transit, the change from one line to the next. Drawn by hand from the stock grid. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="81dp"
     android:height="81dp"

@@ -55,7 +55,7 @@ fun createTransitousApi(): TransitousApi = Retrofit.Builder()
                         // Transitous policy: identify app, version and a contact method
                         .header(
                             "User-Agent",
-                            "Norikae/${BuildConfig.VERSION_NAME} (https://github.com/baud-9600/norikae; mk@asdfghasdfgh.de)",
+                            "Transit/${BuildConfig.VERSION_NAME} (https://github.com/baud-9600/norikae; mk@asdfghasdfgh.de)",
                         )
                         .build(),
                 )

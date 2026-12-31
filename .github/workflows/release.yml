@@ -3,7 +3,7 @@ name: Release
 # Pushing a v* tag builds the release APK and attaches it to a GitHub Release.
 # On mk, tag.yml creates the tag and dispatches this workflow when versionName
 # changes. A manual tag still works, e.g.:
-#   git tag -a v0.4.1 -m "norikae 0.4.1" && git push origin v0.4.1
+#   git tag -a v0.4.1 -m "Transit 0.4.1" && git push origin v0.4.1
 on:
   push:
     tags:
@@ -92,23 +92,23 @@ jobs:
 
       # Two copies of the same APK go up. The versioned name is what people end up
       # with in their downloads folder; the unversioned one exists so that
-      #   .../releases/latest/download/norikae.apk
+      #   .../releases/latest/download/transit.apk
       # keeps working after the next release, which a versioned link does not.
       - name: Rename APK and generate checksum
         run: |
-          apk_name="norikae-${GITHUB_REF_NAME}.apk"
+          apk_name="transit-${GITHUB_REF_NAME}.apk"
           apk_path=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -1)
           cp "$apk_path" "$apk_name"
           sha256sum "$apk_name" > "${apk_name}.sha256"
-          cp "$apk_path" norikae.apk
-          sha256sum norikae.apk > norikae.apk.sha256
+          cp "$apk_path" transit.apk
+          sha256sum transit.apk > transit.apk.sha256
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            norikae-*.apk
-            norikae-*.apk.sha256
-            norikae.apk
-            norikae.apk.sha256
+            transit-*.apk
+            transit-*.apk.sha256
+            transit.apk
+            transit.apk.sha256
           generate_release_notes: true
