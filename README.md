@@ -9,7 +9,7 @@ walk leg on a black-and-white map. Routing and geocoding come from
 OpenFreeMap tiles. There is no API key or account, and no location history.
 
 The launcher name is *Transit* in English and *Fahrplan* in German. The
-application id is `de.asdfghasdfgh.norikae`.
+application id is `de.asdfghasdfgh.transit`.
 
 | | |
 |:--:|:--:|
@@ -33,7 +33,7 @@ CI. It is not merged upstream.
 
 | Change | Commit | Effect |
 |---|---|---|
-| Rename | `9eb4143` | Project and package become norikae and `de.asdfghasdfgh.norikae`; own User-Agent |
+| Rename | `9eb4143`, this tree | Project and package become Transit and `de.asdfghasdfgh.transit`; own User-Agent |
 | Icon and strings | `d2c3ff2`, `10f96c7` | Mudita stock-style transfer mark; all UI text in resources, with German |
 | Build stack | `f256d22` | Gradle 8.14.3, AGP 8.13.1, Kotlin 2.2.21, Compose compiler plugin |
 | Signing and release | `ea770c7`, `33c91a0` | `signing/` signs debug and release; a `v*` tag verifies and attaches the APK |
@@ -53,7 +53,7 @@ part of the clone.
 | | |
 |---|---|
 | Device | Mudita Kompakt (Android 12), e-ink; `minSdk 28`, `targetSdk 35` |
-| App | `de.asdfghasdfgh.norikae`, version 0.4.0 (40000), `arm64-v8a` |
+| App | `de.asdfghasdfgh.transit`, version 0.4.2 (40002), `arm64-v8a` |
 | SDK | `compileSdk 36`, Java 17 |
 | Build | JDK 17 (release 21), Gradle 8.14.3, AGP 8.13.1 |
 | Kotlin | 2.2.21 (JVM target 17) |
@@ -102,7 +102,7 @@ The screenshot build is made with `-Pdemo`:
 
 ```sh
 ./gradlew assembleDebug -Pdemo
-# -> app-debug.apk as de.asdfghasdfgh.norikae.demo
+# -> app-debug.apk as de.asdfghasdfgh.transit.demo
 ```
 
 It opens on invented places and trips, reads no location and makes no request.
@@ -111,11 +111,10 @@ It is for screenshots only and is not published.
 ## Getting it
 
 Download
-<https://github.com/baud-9600/norikae/releases/latest/download/norikae.apk>
+<https://github.com/baud-9600/norikae/releases/latest/download/transit.apk>
 and sideload it. The link always points at the newest release. The version in
-this tree is 0.4.0, tagged `v0.4.0`; the newest GitHub release is v0.3.0,
-tagged at the upstream base, so check the tag before expecting a feature from
-this tree. `norikae.apk.sha256` sits beside the APK, and a versioned APK named
+this tree is 0.4.2, tagged `v0.4.2`; the newest release is v0.4.2,
+`transit.apk.sha256` sits beside the APK, and a versioned APK named
 after the tag is published with each release.
 
 ## Settings
@@ -134,7 +133,7 @@ The Transitous endpoint is shown in settings and is not editable:
 
 Routing and geocoding: [Transitous](https://transitous.org), over the feeds
 listed at <https://transitous.org/sources/>. Every request carries the
-`User-Agent` `Norikae/<version> (https://github.com/baud-9600/norikae;
+`User-Agent` `Transit/<version> (https://github.com/baud-9600/norikae;
 mk@asdfghasdfgh.de)`, and only the public endpoint is used.
 
 Map and address data: ©

@@ -15,15 +15,15 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.asdfghasdfgh.norikae"
+        applicationId = "de.asdfghasdfgh.transit"
         if (demo) applicationIdSuffix = ".demo"
         buildConfigField("boolean", "DEMO", demo.toString())
         minSdk = 28
         targetSdk = 35
         // versionCode packs the release tag: major * 10_000_000 + minor * 10_000 + patch.
         // v0.1.1 -> 10001.
-        versionCode = 40_001
-        versionName = "0.4.1"
+        versionCode = 40_002
+        versionName = "0.4.2"
         // MapLibre ships ~15 MB of native code per ABI; the Kompakt is arm64
         ndk { abiFilters += "arm64-v8a" }
     }
